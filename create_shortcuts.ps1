@@ -1,7 +1,11 @@
 # Makes the desktop shortcuts for Single Click Stream.
 $dir = Split-Path -Parent $MyInvocation.MyCommand.Path
-$pyw = (Get-Command pythonw.exe -ErrorAction SilentlyContinue).Source
-if (-not $pyw) { $pyw = Join-Path (Split-Path (Get-Command python.exe).Source) 'pythonw.exe' }
+$pyw = Join-Path $dir 'SingleClickStream.exe'
+$prefix = ''
+if (-not (Test-Path -LiteralPath $pyw)) {
+  $pyw = (Get-Command pythonw.exe -ErrorAction Stop).Source
+  $prefix = '"' + (Join-Path $dir 'streamer.py') + '"'
+}
 $desktop = [Environment]::GetFolderPath('Desktop')
 $ws = New-Object -ComObject WScript.Shell
 function New-AppShortcut($name, $arguments, $icon) {
@@ -13,5 +17,5 @@ function New-AppShortcut($name, $arguments, $icon) {
   $s.Save()
   Write-Output "Created: $name"
 }
-New-AppShortcut 'Go Live on YouTube' ('"' + (Join-Path $dir 'streamer.py') + '"') (Join-Path $dir 'golive.ico')
-New-AppShortcut 'Stream Control Panel' ('"' + (Join-Path $dir 'streamer.py') + '" --panel') (Join-Path $dir 'panel.ico')
+New-AppShortcut 'Go Live on YouTube' $prefix (Join-Path $dir 'golive.ico')
+New-AppShortcut 'Stream Control Panel' (($prefix + ' --panel').Trim()) (Join-Path $dir 'panel.ico')

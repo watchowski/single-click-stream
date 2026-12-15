@@ -51,7 +51,13 @@ Single Click Stream is a lightweight Windows desktop tool I built to remove all 
 - **Per-app sound** – Windows has no Python API for capturing a single app. A small C# helper (`helpers/AppLoopback.cs`) calls the process-loopback API (`ActivateAudioInterfaceAsync` with `PROCESS_LOOPBACK`, Windows 10 2004+) through COM interop and streams PCM to the app. It is compiled on first use with the C# compiler that ships with Windows, so no SDK is needed and no binary is committed.
 - **Multichannel devices** – 7.1 sound cards are captured natively and downmixed to stereo for YouTube.
 
-## 🚀 Getting started
+## Windows download
+
+[Download Single Click Stream for Windows x64](https://github.com/watchowski/single-click-stream/releases/latest/download/SingleClickStream-Windows-x64.zip) · [Release notes and SHA-256 checksum](https://github.com/watchowski/single-click-stream/releases/latest)
+
+Extract the entire ZIP into a writable folder. Python is included. Install FFmpeg separately and follow [SETUP.md](SETUP.md) to connect your own Google Desktop OAuth client. Open the panel without broadcasting with `./SingleClickStream.exe --panel`. After authorization, launching the executable without arguments can start a live broadcast.
+
+## 🚀 Getting started from source
 
 **Requirements:** Windows 10/11, Python 3.10+, FFmpeg 6.1+ (`winget install Gyan.FFmpeg`), a YouTube channel with live streaming enabled.
 
@@ -91,6 +97,16 @@ python streamer.py --test-capture test.mp4
 - `client_secret.json`, `token.json`, `settings.json` and `logs/` are git-ignored — bring your own Google credentials.
 - The RTMP stream key is never written to the logs.
 - Required scope: `https://www.googleapis.com/auth/youtube` (manage your own broadcasts).
+
+## Build the Windows ZIP
+
+Use a clean Python 3.12 x64 virtual environment on Windows. The build runs an offline runtime check and writes the ZIP and checksum under `dist/`.
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt pyinstaller==6.22.3
+.\.venv\Scripts\python.exe build_windows.py
+```
 
 ## 📁 Project structure
 

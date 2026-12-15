@@ -20,3 +20,8 @@ logs/
 __pycache__/
 *.pyc
 .venv/
+
+# Windows packaging
+build/
+dist/
+*.spec

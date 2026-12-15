@@ -21,7 +21,7 @@ import webbrowser
 from collections import deque
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-APP_DIR = os.path.dirname(os.path.abspath(__file__))
+APP_DIR = os.path.dirname(os.path.abspath(sys.executable if getattr(sys, "frozen", False) else __file__))
 PORT = 8765
 HOST = "127.0.0.1"
 PANEL_URL = f"http://{HOST}:{PORT}/"
@@ -1239,10 +1239,36 @@ def test_capture(out):
     print("exit code:", cap.proc.returncode, "->", out)
 
 
+def check_installation():
+    """Exercise the packaged runtime without authorizing, recording or broadcasting."""
+    import pyaudiowpatch
+    from google.auth.credentials import AnonymousCredentials
+    from google_auth_oauthlib.flow import InstalledAppFlow
+    from googleapiclient.discovery import build
+    build("youtube", "v3", credentials=AnonymousCredentials(), static_discovery=True,
+          cache_discovery=False).close()
+    if not os.path.isfile(HELPER_SRC) or audioop is None:
+        raise RuntimeError("Missing audio components")
+    with ThreadingHTTPServer((HOST, 0), Handler) as server:
+        worker = threading.Thread(target=server.serve_forever, daemon=True)
+        worker.start()
+        try:
+            with urllib.request.urlopen(f"http://{HOST}:{server.server_port}/", timeout=5) as response:
+                if b"/api/status" not in response.read():
+                    raise RuntimeError("Control panel missing")
+        finally:
+            server.shutdown()
+            worker.join()
+
+
 def main():
     global APP
     _dpi_aware()
     args = sys.argv[1:]
+    if args == ["--check"]:
+        return check_installation()
+    if args and args != ["--panel"] and args[:1] != ["--test-capture"]:
+        raise SystemExit("Expected --panel, --check or --test-capture [file]")
     if args[:1] == ["--test-capture"]:
         return test_capture(args[1] if len(args) > 1 else os.path.join(APP_DIR, "test.mp4"))
     panel_only = "--panel" in args

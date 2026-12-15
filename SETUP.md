@@ -2,9 +2,19 @@
 
 This app shares your screen and the sound of your computer live on YouTube.
 
+## Windows ZIP setup
+
+1. Extract the entire ZIP into a writable folder on Windows 10 or 11 x64. Keep the executable, `_internal`, and supporting files together. The executable is unsigned. Check the ZIP with `Get-FileHash .\SingleClickStream-Windows-x64.zip -Algorithm SHA256` against the release checksum.
+2. Install FFmpeg with `winget install Gyan.FFmpeg` and reopen PowerShell. Python is included in the ZIP.
+3. Complete Part 1 below. Put your own `client_secret.json` beside `SingleClickStream.exe`. Enable live streaming on your YouTube channel.
+4. From the extracted folder, run `.\SingleClickStream.exe --panel` to configure the app without going live. To create both desktop shortcuts, run `powershell -ExecutionPolicy Bypass -File .\create_shortcuts.ps1`.
+5. Review the selected screen, audio and privacy before going live. After sign-in, launching the executable without arguments can start a broadcast immediately.
+
+To record an eight-second local test, use `.\SingleClickStream.exe --test-capture test.mp4`. Keep your recordings and credentials private. The offline check `.\SingleClickStream.exe --check` tests the bundled libraries and panel without capturing your screen or signing in.
+
 ## What is in this folder
 
-- `streamer.py` - the app.
+- `streamer.py` - the app in the source checkout. The Windows ZIP includes `SingleClickStream.exe` instead.
 - `panel.html` - the control panel page.
 - `settings.json` - the settings (title, privacy, quality). The app makes this file.
 - `client_secret.json` - your Google key file. You must add this file (see part 1).
